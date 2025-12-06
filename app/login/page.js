@@ -10,9 +10,17 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (status === "authenticated") {
-      router.push("/dashboard"); 
+      if (session?.user?.role === 'admin') {
+        router.push("/dashboard"); 
+      }
+      else if (session?.user?.role === 'student') {
+        router.push("/get-started"); 
+      }
+       else {
+        router.push("/get-started"); 
+      }
     }
-  }, [status, router]);
+  }, [status, session, router]);
 
   if (status === "authenticated") return null; // prevent flicker
 

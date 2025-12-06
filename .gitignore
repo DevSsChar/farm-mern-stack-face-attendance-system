@@ -10,6 +10,8 @@
 !.yarn/releases
 !.yarn/versions
 python/atd/
+scripts/
+readme/
 
 # testing
 /coverage

@@ -47,6 +47,7 @@ export async function POST(req) {
       email: email.toLowerCase(),
       name,
       password,
+      role: 'student', // Default role for self-registration
       provider: 'credentials',
     });
 

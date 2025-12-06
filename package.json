@@ -20,8 +20,11 @@
     "mongoose": "^8.20.2",
     "next": "16.0.7",
     "next-auth": "^4.24.13",
+    "nodemailer": "^7.0.11",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "react-toast": "^1.0.3",
+    "react-toastify": "^11.0.5",
     "three": "^0.181.2",
     "webgazer": "^3.4.0"
   },

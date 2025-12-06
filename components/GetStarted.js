@@ -183,13 +183,17 @@ export default function GetStarted() {
     
     // Remove webgazer video elements from DOM
     setTimeout(() => {
-      const videoElement = document.getElementById('webgazerVideoFeed');
-      const faceOverlay = document.getElementById('webgazerFaceOverlay');
-      const faceFeedbackBox = document.getElementById('webgazerFaceFeedbackBox');
-      
-      if (videoElement) videoElement.remove();
-      if (faceOverlay) faceOverlay.remove();
-      if (faceFeedbackBox) faceFeedbackBox.remove();
+      try {
+        const videoElement = document.getElementById('webgazerVideoFeed');
+        const faceOverlay = document.getElementById('webgazerFaceOverlay');
+        const faceFeedbackBox = document.getElementById('webgazerFaceFeedbackBox');
+        
+        if (videoElement && videoElement.parentNode) videoElement.remove();
+        if (faceOverlay && faceOverlay.parentNode) faceOverlay.remove();
+        if (faceFeedbackBox && faceFeedbackBox.parentNode) faceFeedbackBox.remove();
+      } catch (error) {
+        console.log('Elements already removed:', error);
+      }
     }, 100);
     
     // Clear all canvases

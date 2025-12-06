@@ -18,14 +18,20 @@ const userSchema = new mongoose.Schema(
       type: String,
       select: false, // Don't return password by default in queries
     },
-    image: {
+    role: {
       type: String,
+      enum: ['admin', 'faculty', 'student'],
+      default: 'student',
+      required: true,
     },
-    provider: {
-      type: String,
-      enum: ['credentials', 'google', 'github'],
-      default: 'credentials',
-    },
+    // image: {
+    //   type: String,
+    // },
+    // provider: {
+    //   type: String,
+    //   enum: ['credentials', 'google', 'github'],
+    //   default: 'credentials',
+    // },
     resetCode: {
       type: String,
       select: false,

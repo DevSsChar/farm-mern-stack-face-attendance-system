@@ -40,6 +40,7 @@ export const authOptions = {
           email: user.email,
           name: user.name,
           image: user.image,
+          role: user.role,
         };
       }
     }),
@@ -84,14 +85,49 @@ export const authOptions = {
       }
     },
 
+    async jwt({ token, user, account }) {
+      // Add role to token on sign in
+      if (user) {
+        token.role = user.role;
+        token.id = user.id;
+        console.log("JWT callback - user role:", user.role);
+      }
+      
+      // For OAuth providers, fetch role from database if not present
+      if (account && !token.role && token.email) {
+        await connectDB();
+        const dbUser = await User.findOne({ email: token.email });
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.id = dbUser._id.toString();
+          console.log("JWT callback - fetched role from DB:", dbUser.role);
+        }
+      }
+      
+      console.log("JWT callback - final token role:", token.role);
+      return token;
+    },
+
     async session({ session, token }) {
-      if (session?.user?.email) {
+      // Add role and id to session from token
+      if (token) {
+        session.user.role = token.role;
+        session.user.id = token.id;
+        console.log("Session callback - token role:", token.role);
+      }
+      
+      // Fallback: fetch from database if not in token
+      if (session?.user?.email && !session.user.role) {
+        console.log("Fetching role from database for:", session.user.email);
         await connectDB();
         const dbUser = await User.findOne({ email: session.user.email });
         if (dbUser) {
           session.user.id = dbUser._id.toString();
+          session.user.role = dbUser.role;
+          console.log("Database role:", dbUser.role);
         }
       }
+      console.log("Final session user role:", session.user.role);
       return session;
     },
   },
