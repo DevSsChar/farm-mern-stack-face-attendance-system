@@ -70,14 +70,16 @@ export default function Navbar() {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center space-x-4">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center space-x-2 px-4 py-2 text-gray-200 hover:text-cyan-400 transition-colors duration-200"
-            >
-              <LogIn className="w-4 h-4" />
-              <span className="text-sm font-medium">Login</span>
-            </motion.button>
+            <Link href="/login">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center space-x-2 px-4 py-2 text-gray-200 hover:text-cyan-400 transition-colors duration-200"
+              >
+                <LogIn className="w-4 h-4" />
+                <span className="text-sm font-medium">Login</span>
+              </motion.button>
+            </Link>
             <Link href="/get-started">
               <motion.button
                 whileHover={{ scale: 1.05, boxShadow: '0 0 25px rgba(34, 211, 238, 0.5)' }}
@@ -127,10 +129,12 @@ export default function Navbar() {
                 </a>
               ))}
               <div className="pt-4 space-y-3">
-                <button className="w-full flex items-center justify-center space-x-2 px-4 py-3 text-gray-200 hover:text-cyan-400 border border-gray-700 rounded-lg transition-colors">
-                  <LogIn className="w-4 h-4" />
-                  <span>Login</span>
-                </button>
+                <Link href="/login" className="w-full">
+                  <button className="w-full flex items-center justify-center space-x-2 px-4 py-3 text-gray-200 hover:text-cyan-400 border border-gray-700 rounded-lg transition-colors">
+                    <LogIn className="w-4 h-4" />
+                    <span>Login</span>
+                  </button>
+                </Link>
                 <Link href="/get-started" className="w-full">
                   <button className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg text-white font-medium shadow-lg">
                     <UserPlus className="w-4 h-4" />
