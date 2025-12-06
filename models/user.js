@@ -24,14 +24,27 @@ const userSchema = new mongoose.Schema(
       default: 'student',
       required: true,
     },
-    // image: {
-    //   type: String,
-    // },
-    // provider: {
-    //   type: String,
-    //   enum: ['credentials', 'google', 'github'],
-    //   default: 'credentials',
-    // },
+    image: {
+      type: String,
+    },
+    provider: {
+      type: String,
+      enum: ['credentials', 'google', 'github'],
+      default: 'credentials',
+    },
+    // Biometric registration data
+    registeredPhoto: {
+      type: String, // Base64 encoded image
+    },
+    irisImages: [{
+      imageData: String,
+      calibrationPoint: String,
+      timestamp: Date,
+    }],
+    biometricRegistered: {
+      type: Boolean,
+      default: false,
+    },
     resetCode: {
       type: String,
       select: false,

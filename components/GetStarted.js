@@ -306,30 +306,35 @@ export default function GetStarted() {
       const faceFeedbackBox = document.getElementById('webgazerFaceFeedbackBox');
       
       if (videoElement && webgazerRef.current) {
-        // Create a canvas to capture the video frame with iris and face overlay
-        const captureCanvas = document.createElement('canvas');
-        captureCanvas.width = videoElement.videoWidth;
-        captureCanvas.height = videoElement.videoHeight;
-        const ctx = captureCanvas.getContext('2d');
+        // Create TWO canvases: one for clean save, one for display
+        
+        // 1. Clean canvas for database (NO overlays, just the face)
+        const cleanCanvas = document.createElement('canvas');
+        cleanCanvas.width = videoElement.videoWidth;
+        cleanCanvas.height = videoElement.videoHeight;
+        const cleanCtx = cleanCanvas.getContext('2d');
+        
+        // Draw ONLY the video frame (clean face image)
+        cleanCtx.drawImage(videoElement, 0, 0, cleanCanvas.width, cleanCanvas.height);
+        
+        // Convert clean image to base64 for database
+        const cleanImageData = cleanCanvas.toDataURL('image/png');
+        
+        // 2. Display canvas with overlays (for preview thumbnail)
+        const displayCanvas = document.createElement('canvas');
+        displayCanvas.width = videoElement.videoWidth;
+        displayCanvas.height = videoElement.videoHeight;
+        const displayCtx = displayCanvas.getContext('2d');
         
         // Draw the video frame
-        ctx.drawImage(videoElement, 0, 0, captureCanvas.width, captureCanvas.height);
-        
-        // Draw face overlay if available (shows facial landmarks)
-        if (faceOverlay && faceOverlay.style.display !== 'none') {
-          try {
-            ctx.drawImage(faceOverlay, 0, 0, captureCanvas.width, captureCanvas.height);
-          } catch (e) {
-            console.log('Face overlay not drawable:', e);
-          }
-        }
+        displayCtx.drawImage(videoElement, 0, 0, displayCanvas.width, displayCanvas.height);
         
         // Get current eye prediction data
         const prediction = webgazerRef.current.getCurrentPrediction();
         if (prediction && eyeTrackingData) {
           // Calculate scale factors
-          const scaleX = captureCanvas.width / canvasRef.current.getBoundingClientRect().width;
-          const scaleY = captureCanvas.height / canvasRef.current.getBoundingClientRect().height;
+          const scaleX = displayCanvas.width / canvasRef.current.getBoundingClientRect().width;
+          const scaleY = displayCanvas.height / canvasRef.current.getBoundingClientRect().height;
           
           const irisX = eyeTrackingData.x * scaleX;
           const irisY = eyeTrackingData.y * scaleY;
@@ -346,78 +351,83 @@ export default function GetStarted() {
               const boxH = rect.height * scaleY;
               
               // Draw face detection box
-              ctx.strokeStyle = '#22d3ee';
-              ctx.lineWidth = 3;
-              ctx.strokeRect(boxX, boxY, boxW, boxH);
+              displayCtx.strokeStyle = '#22d3ee';
+              displayCtx.lineWidth = 3;
+              displayCtx.strokeRect(boxX, boxY, boxW, boxH);
             }
           }
           
           // Draw iris detection circle (outer)
-          ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(irisX, irisY, 30, 0, 2 * Math.PI);
-          ctx.stroke();
+          displayCtx.strokeStyle = '#ef4444';
+          displayCtx.lineWidth = 4;
+          displayCtx.beginPath();
+          displayCtx.arc(irisX, irisY, 30, 0, 2 * Math.PI);
+          displayCtx.stroke();
           
           // Draw inner iris circle
-          ctx.strokeStyle = '#fbbf24';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(irisX, irisY, 15, 0, 2 * Math.PI);
-          ctx.stroke();
+          displayCtx.strokeStyle = '#fbbf24';
+          displayCtx.lineWidth = 2;
+          displayCtx.beginPath();
+          displayCtx.arc(irisX, irisY, 15, 0, 2 * Math.PI);
+          displayCtx.stroke();
           
           // Draw crosshair
-          ctx.strokeStyle = '#22d3ee';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(irisX - 40, irisY);
-          ctx.lineTo(irisX + 40, irisY);
-          ctx.moveTo(irisX, irisY - 40);
-          ctx.lineTo(irisX, irisY + 40);
-          ctx.stroke();
+          displayCtx.strokeStyle = '#22d3ee';
+          displayCtx.lineWidth = 2;
+          displayCtx.beginPath();
+          displayCtx.moveTo(irisX - 40, irisY);
+          displayCtx.lineTo(irisX + 40, irisY);
+          displayCtx.moveTo(irisX, irisY - 40);
+          displayCtx.lineTo(irisX, irisY + 40);
+          displayCtx.stroke();
           
           // Add labels
-          ctx.fillStyle = '#ef4444';
-          ctx.font = 'bold 20px Arial';
-          ctx.fillText('IRIS DETECTED', irisX - 60, irisY - 50);
+          displayCtx.fillStyle = '#ef4444';
+          displayCtx.font = 'bold 20px Arial';
+          displayCtx.fillText('IRIS DETECTED', irisX - 60, irisY - 50);
           
-          ctx.fillStyle = '#22d3ee';
-          ctx.font = 'bold 16px Arial';
-          ctx.fillText('FACE VERIFIED', 20, 30);
+          displayCtx.fillStyle = '#22d3ee';
+          displayCtx.font = 'bold 16px Arial';
+          displayCtx.fillText('FACE VERIFIED', 20, 30);
         }
         
-        // Convert to base64
-        const imageData = captureCanvas.toDataURL('image/png');
-        setCapturedImage(imageData);
+        // Convert display image to base64 for preview
+        const displayImageData = displayCanvas.toDataURL('image/png');
+        setCapturedImage(displayImageData); // Show annotated version to user
         
-        // Save to localStorage
-        localStorage.setItem('irisImage', imageData);
-        localStorage.setItem('irisImageTimestamp', new Date().toISOString());
-        
-        // Save to server/folder using API route
+        // Save CLEAN image to database via API
         try {
-          const blob = await (await fetch(imageData)).blob();
-          const formData = new FormData();
-          formData.append('image', blob, `iris-capture-${Date.now()}.png`);
+          setStatusMessage('Saving biometric data to database...');
           
-          // Send to API route to save in public/iris-captures folder
-          const response = await fetch('/api/save-iris-image', {
+          const response = await fetch('/api/user/photo', {
             method: 'POST',
-            body: formData,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              photoData: cleanImageData, // Send clean image without overlays
+              irisImages: [{
+                imageData: cleanImageData, // Store clean image
+                calibrationPoint: 'completion',
+                timestamp: new Date().toISOString(),
+              }],
+            }),
           });
           
           if (response.ok) {
             const result = await response.json();
-            setStatusMessage(`Iris image saved: ${result.filename}`);
+            setStatusMessage('✓ Biometric registration complete! Photo saved to database.');
+            console.log('Photo saved successfully:', result);
+          } else {
+            const error = await response.json();
+            setStatusMessage(`Failed to save photo: ${error.error}`);
+            console.error('Save failed:', error);
           }
         } catch (apiError) {
-          console.log('API save failed, using download fallback');
-          // Fallback: Auto-download the image
-          const link = document.createElement('a');
-          link.download = `iris-capture-${Date.now()}.png`;
-          link.href = imageData;
-          link.click();
-          setStatusMessage('Iris image captured and downloaded!');
+          console.error('API save error:', apiError);
+          setStatusMessage('Error saving photo to database');
+          
+          // Fallback: Save to localStorage (clean image)
+          localStorage.setItem('irisImage', cleanImageData);
+          localStorage.setItem('irisImageTimestamp', new Date().toISOString());
         }
       }
     } catch (error) {

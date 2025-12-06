@@ -34,6 +34,33 @@ export async function middleware(request) {
     }
   }
 
+  // Protect log-atd route - require student authentication
+  if (pathname.startsWith('/log-atd')) {
+    const token = await getToken({ 
+      req: request, 
+      secret: process.env.NEXTAUTH_SECRET 
+    });
+
+    console.log("Middleware - log-atd pathname:", pathname);
+    console.log("Middleware - token:", token ? "exists" : "null");
+    console.log("Middleware - token.role:", token?.role);
+
+    // Not authenticated - redirect to login
+    if (!token) {
+      const url = new URL('/login', request.url);
+      url.searchParams.set('callbackUrl', pathname);
+      return NextResponse.redirect(url);
+    }
+
+    // Only students can access log-atd route
+    if (token.role !== 'student') {
+      console.log("Middleware - Access denied. User role:", token.role, "Required: student");
+      const url = new URL('/dashboard', request.url);
+      return NextResponse.redirect(url);
+    }
+    console.log("Middleware - Access granted for student");
+  }
+
   // Protect admin API routes
   if (pathname.startsWith('/api/admin')) {
     const token = await getToken({ 
@@ -53,5 +80,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/api/admin/:path*']
+  matcher: ['/dashboard/:path*', '/api/admin/:path*', '/log-atd/:path*']
 };

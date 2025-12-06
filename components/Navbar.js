@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, Fingerprint, LogIn, UserPlus, User, LogOut, Shield, ChevronDown } from 'lucide-react';
+import { Menu, X, Fingerprint, LogIn, UserPlus, User, LogOut, Shield, ChevronDown, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession, signOut } from 'next-auth/react';
 
@@ -141,6 +141,17 @@ export default function Navbar() {
                             </button>
                           </Link>
                         )}
+                        {session.user.role === 'student' && (
+                          <Link href="/log-atd">
+                            <button 
+                              onClick={() => setShowUserMenu(false)}
+                              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-300 hover:bg-white/5 hover:text-white transition-colors"
+                            >
+                              <Clock className="w-4 h-4" />
+                              <span className="text-sm">Log Attendance</span>
+                            </button>
+                          </Link>
+                        )}
                         <Link href="/get-started">
                           <button 
                             onClick={() => setShowUserMenu(false)}
@@ -256,6 +267,17 @@ export default function Navbar() {
                         >
                           <Shield className="w-4 h-4" />
                           <span>Admin Dashboard</span>
+                        </button>
+                      </Link>
+                    )}
+                    {session.user.role === 'student' && (
+                      <Link href="/log-atd" className="w-full">
+                        <button 
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 rounded-lg transition-colors"
+                        >
+                          <Clock className="w-4 h-4" />
+                          <span>Log Attendance</span>
                         </button>
                       </Link>
                     )}
